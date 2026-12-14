@@ -153,7 +153,7 @@
         <div id="happy-hour-wrapper" class="flex items-center gap-2.5 bg-terracotta-50 px-3.5 py-2 rounded-2xl border border-terracotta-200">
           <div class="text-right">
             <div class="text-[11px] font-extrabold text-terracotta-700 uppercase tracking-wide">✨ Mode Cuci Gudang</div>
-            <div class="text-[10px] text-espresso/70">Diskon Khusus Kue</div>
+            <div class="text-[10px] text-espresso/70">Diskon Kue, Gorengan & Bubur</div>
           </div>
           <select id="happy-hour-select" onchange="setHappyHourDiscount(this.value)" class="bg-white border border-terracotta-200 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta-500">
             <option value="0">Normal (0%)</option>
@@ -182,7 +182,9 @@
 
           <div class="flex flex-wrap gap-1.5 w-full sm:w-auto justify-end">
             <button onclick="setCategoryFilter('ALL')" id="cat-ALL" class="cat-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-espresso text-white transition">Semua (20)</button>
-            <button onclick="setCategoryFilter('Kue')" id="cat-Kue" class="cat-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#FAF6F0] text-espresso hover:bg-terracotta-100 transition">Kue (16)</button>
+            <button onclick="setCategoryFilter('Kue')" id="cat-Kue" class="cat-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#FAF6F0] text-espresso hover:bg-terracotta-100 transition">Kue (9)</button>
+            <button onclick="setCategoryFilter('Gorengan')" id="cat-Gorengan" class="cat-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#FAF6F0] text-espresso hover:bg-terracotta-100 transition">Gorengan (3)</button>
+            <button onclick="setCategoryFilter('Bubur')" id="cat-Bubur" class="cat-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#FAF6F0] text-espresso hover:bg-terracotta-100 transition">Bubur (4)</button>
             <button onclick="setCategoryFilter('Minuman')" id="cat-Minuman" class="cat-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#FAF6F0] text-espresso hover:bg-terracotta-100 transition">Minuman (4)</button>
           </div>
         </div>
@@ -447,6 +449,8 @@
             <label class="block font-bold mb-1">Kategori</label>
             <select id="new-prod-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6F0] border border-[#EAE0D5]">
               <option value="Kue">Kue</option>
+              <option value="Gorengan">Gorengan</option>
+              <option value="Bubur">Bubur</option>
               <option value="Minuman">Minuman</option>
             </select>
           </div>
@@ -491,29 +495,33 @@
     const FALLBACK_FOOD_IMG = 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80';
 
     const DEFAULT_PRODUCTS = [
-      // 16 Item Kue & Bubur
-      { id: 'kue-01', name: 'Lemper Ayam', category: 'Kue', price: 5000, stock: 25, note: 'Kukus Pagi • Isian Ayam Suwir', img: 'https://images.unsplash.com/photo-1626804475297-41608ea09aeb?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-02', name: 'Lemper Udang', category: 'Kue', price: 5500, stock: 20, note: 'Isian Ebi Udang Spesial', img: 'https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-03', name: 'Nagasari Pisang', category: 'Kue', price: 4000, stock: 30, note: 'Pisang Raja Pilihan • Lembut', img: 'https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-04', name: 'Kue Soes', category: 'Kue', price: 4500, stock: 24, note: 'Vla Vanilla Susu • Fresh', img: 'https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-05', name: 'Wajik', category: 'Kue', price: 4000, stock: 22, note: 'Ketan Gula Aren Asli', img: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-06', name: 'Kue Ijo', category: 'Kue', price: 4000, stock: 25, note: 'Pandan Wangi • Kelapa Parut', img: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-07', name: 'Ongol Ongol', category: 'Kue', price: 4000, stock: 20, note: 'Gula Merah • Tabur Kelapa', img: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-08', name: 'Ongol Pumpkin', category: 'Kue', price: 4500, stock: 18, note: 'Labu Kuning Organik • Lembut', img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-09', name: 'Klepon', category: 'Kue', price: 4500, stock: 28, note: 'Isi Gula Melaka Lumer', img: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-10', name: 'Risol', category: 'Kue', price: 5000, stock: 30, note: 'Goreng Hangat • Renyah', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-11', name: 'Pastel', category: 'Kue', price: 4500, stock: 26, note: 'Isi Sayur & Telur • Gurih', img: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-12', name: 'Kroket', category: 'Kue', price: 5000, stock: 22, note: 'Kentang Lembut Isi Ayam', img: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-13', name: 'Bubur Sum Sum', category: 'Kue', price: 7000, stock: 18, note: 'Santan Gurih & Kinca Gula Aren', img: 'https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-14', name: 'Bubur Kacang Ijo', category: 'Kue', price: 7500, stock: 20, note: 'Hangat • Santan Kental', img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-15', name: 'Bubur Ketan Hitam', category: 'Kue', price: 7500, stock: 18, note: 'Legit & Harum Daun Pandan', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80' },
-      { id: 'kue-16', name: 'Jongkong', category: 'Kue', price: 7000, stock: 16, note: 'Lapis Pandan Santan Gula Merah', img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80' },
+      // 9 Item Kue
+      { id: 'kue-01', name: 'Lemper Ayam', category: 'Kue', price: 5000, stock: 25, note: 'Kukus Pagi • Isian Ayam Suwir', img: 'https://skandinavia.co.id/wp-content/uploads/2023/07/Resep-Lemper-Ayam-Gurih-Enak-dan-Mudah-Dibuat.jpeg' },
+      { id: 'kue-02', name: 'Lemper Udang', category: 'Kue', price: 5500, stock: 20, note: 'Isian Ebi Udang Spesial', img: 'https://1.bp.blogspot.com/-Hc23Hg-D01k/XcJIeLMUwII/AAAAAAAAb6k/7sZJ_zS25t4nJJeEA5MLHnitWS949HArQCLcBGAsYHQ/s1600/Lemper%2BTradisional.jpg' },
+      { id: 'kue-03', name: 'Nagasari Pisang', category: 'Kue', price: 4000, stock: 30, note: 'Pisang Raja Pilihan • Lembut', img: 'https://cdn1-production-images-kly.akamaized.net/8X57NDCBwV-91UByAOymAe_hVpg=/1280x720/smart/filters:quality(75):strip_icc():format(webp)/kly-media-production/medias/5411073/original/007533700_1762998341-nagasari.jpg' },
+      { id: 'kue-04', name: 'Kue Soes', category: 'Kue', price: 4500, stock: 24, note: 'Vla Vanilla Susu • Fresh', img: 'https://thingstodoinfes.com/wp-content/uploads/2026/01/the-cream-puffs-33519-800x840.webp' },
+      { id: 'kue-05', name: 'Wajik', category: 'Kue', price: 4000, stock: 22, note: 'Ketan Gula Aren Asli', img: 'https://cdn0-production-images-kly.akamaized.net/j-C1gs6x7o_gUUR5hNMDMbF_-eE=/0x1022:1600x1924/1200x675/filters:quality(75):strip_icc():format(jpeg)/kly-media-production/medias/3317166/original/004372500_1607314922-shutterstock_1737607718.jpg' },
+      { id: 'kue-06', name: 'Kue Ijo', category: 'Kue', price: 4000, stock: 25, note: 'Pandan Wangi • Kelapa Parut', img: 'https://img.freepik.com/premium-photo/kue-lumpang-pandan-kue-ijo-kue-ijo-is-traditional-green-cake-is-small-size-steamed-has-rubbery-texture-served-with-grated-coconut-its-popular-snack-from-indonesia_464898-217.jpg' },
+      { id: 'kue-07', name: 'Ongol Ongol', category: 'Kue', price: 4000, stock: 20, note: 'Gula Merah • Tabur Kelapa', img: 'https://static.haluan.co/wp-content/uploads/2022/12/ongol2.jpg' },
+      { id: 'kue-08', name: 'Ongol Pumpkin', category: 'Kue', price: 4500, stock: 18, note: 'Labu Kuning Organik • Lembut', img: 'https://resepmamiku.com/wp-content/uploads/2023/11/ongol-ongol-pumpkin-plasa-cake.jpg' },
+      { id: 'kue-09', name: 'Klepon', category: 'Kue', price: 4500, stock: 28, note: 'Isi Gula Melaka Lumer', img: 'https://come2indonesia.com/wp-content/uploads/2021/02/Klepon-4-1024x1010.jpg' },
+
+      // 3 Item Gorengan
+      { id: 'kue-10', name: 'Risol', category: 'Gorengan', price: 5000, stock: 30, note: 'Goreng Hangat • Renyah', img: 'https://cdn0-production-images-kly.akamaized.net/-qRuOgelSFhI2Ew1wGL29OJNApg=/0x63:999x626/1280x720/filters:quality(75):strip_icc():format(webp)/kly-media-production/medias/4656610/original/082756800_1700535102-shutterstock_2206874439.jpg' },
+      { id: 'kue-11', name: 'Pastel', category: 'Gorengan', price: 4500, stock: 26, note: 'Isi Sayur & Telur • Gurih', img: 'https://tastyrecollections.com/wp-content/uploads/2025/05/IMG_0407_jpg.jpg' },
+      { id: 'kue-12', name: 'Kroket', category: 'Gorengan', price: 5000, stock: 22, note: 'Kentang Lembut Isi Ayam', img: 'https://angindai.com/wp-content/uploads/2025/01/IMG-20250125-WA0017.jpg' },
+
+      // 4 Item Bubur
+      { id: 'kue-13', name: 'Bubur Sum Sum', category: 'Bubur', price: 7000, stock: 18, note: 'Santan Gurih & Kinca Gula Aren', img: 'https://d1vbn70lmn1nqe.cloudfront.net/prod/wp-content/uploads/2023/07/11045117/X-Resep-Bubur-Sumsum-yang-Lembut-dan-Mudah-Dibuat.jpg' },
+      { id: 'kue-14', name: 'Bubur Kacang Ijo', category: 'Bubur', price: 7500, stock: 20, note: 'Hangat • Santan Kental', img: 'https://img.freepik.com/premium-photo/bubur-kacang-hijau-javanese-dessert-porridge-mung-beans-with-coconut-milk-served-earthenware-bowl-popular-starter-food-breaking-fast-during-ramadan_448865-600.jpg' },
+      { id: 'kue-15', name: 'Bubur Ketan Hitam', category: 'Bubur', price: 7500, stock: 18, note: 'Legit & Harum Daun Pandan', img: 'https://i.pinimg.com/736x/ee/4b/fb/ee4bfb68e068aa5c1c9faecc5c26ab41.jpg' },
+      { id: 'kue-16', name: 'Jongkong', category: 'Bubur', price: 7000, stock: 16, note: 'Lapis Pandan Santan Gula Merah', img: 'https://asset.kompas.com/crops/MB69e-KYZ75eRHRuNS8k3SIioRE=/3x0:699x464/750x500/data/photo/2023/04/11/643501dd8b7b1.jpg' },
 
       // 4 Item Minuman
-      { id: 'min-01', name: 'Sereh Madu', category: 'Minuman', price: 8000, stock: 30, note: 'Botol 250ml • Hangat / Dingin', img: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80' },
+      { id: 'min-01', name: 'Sereh Madu', category: 'Minuman', price: 8000, stock: 30, note: 'Botol 250ml • Hangat / Dingin', img: 'https://i.pinimg.com/736x/a2/0b/94/a20b94824bead96e7172576cd8226c13.jpg' },
       { id: 'min-02', name: 'Susu Kedelai', category: 'Minuman', price: 7000, stock: 32, note: 'Murni Tanpa Pengawet • Segar', img: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80' },
-      { id: 'min-03', name: 'Kunyit Asam', category: 'Minuman', price: 8000, stock: 28, note: 'Herbal Segar • Gula Aren', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80' },
-      { id: 'min-04', name: 'Air Jali', category: 'Minuman', price: 8500, stock: 24, note: 'Barley Lembut • Menyegarkan', img: 'https://images.unsplash.com/photo-1497534446932-c925b458314e?auto=format&fit=crop&w=600&q=80' }
+      { id: 'min-03', name: 'Kunyit Asam', category: 'Minuman', price: 8000, stock: 28, note: 'Herbal Segar • Gula Aren', img: 'https://alyssafontaine.com/wp-content/uploads/2024/08/anti-inflammatory-vegan-diet-1.jpg' },
+      { id: 'min-04', name: 'Air Jali', category: 'Minuman', price: 8500, stock: 24, note: 'Barley Lembut • Menyegarkan', img: 'https://marleysmenu.com/wp-content/uploads/2020/08/Fiery-Ginger-Beer-Mojito-Lime-Squeeze.jpg' }
     ];
 
     let products = [];
@@ -563,15 +571,15 @@
     }
 
     function saveLocalBackup() {
-      localStorage.setItem('dsb_products_v5', JSON.stringify(products));
-      localStorage.setItem('dsb_transactions_v5', JSON.stringify(transactions));
-      localStorage.setItem('dsb_happy_hour_v5', String(happyHourPercent));
+      localStorage.setItem('dsb_products_v7', JSON.stringify(products));
+      localStorage.setItem('dsb_transactions_v7', JSON.stringify(transactions));
+      localStorage.setItem('dsb_happy_hour_v7', String(happyHourPercent));
     }
 
     function loadLocalBackup() {
-      const savedP = localStorage.getItem('dsb_products_v5');
-      const savedT = localStorage.getItem('dsb_transactions_v5');
-      const savedH = localStorage.getItem('dsb_happy_hour_v5');
+      const savedP = localStorage.getItem('dsb_products_v7');
+      const savedT = localStorage.getItem('dsb_transactions_v7');
+      const savedH = localStorage.getItem('dsb_happy_hour_v7');
       products = savedP ? JSON.parse(savedP) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
       transactions = savedT ? JSON.parse(savedT) : [];
       happyHourPercent = savedH ? Number(savedH) : 0;
@@ -589,7 +597,7 @@
         for (const item of DEFAULT_PRODUCTS) {
           await setDoc(doc(db, 'dsb_products', item.id), item);
         }
-        showToast('Database otomatis diperbarui ke 20 menu resmi Delightful Snack Bar!', 'success');
+        showToast('Database diperbarui dengan foto terbaru!', 'success');
       } finally {
         isMigrating = false;
       }
@@ -615,11 +623,23 @@
             return;
           }
 
+          // Otomatis sinkronkan gambar & kategori terbaru dari DEFAULT_PRODUCTS ke Firestore
+          for (const defItem of DEFAULT_PRODUCTS) {
+            const cloudItem = docs.find(x => x.id === defItem.id);
+            if (cloudItem && (cloudItem.img !== defItem.img || cloudItem.category !== defItem.category) && !isMigrating) {
+              updateDoc(doc(db, 'dsb_products', defItem.id), {
+                img: defItem.img,
+                category: defItem.category
+              }).catch(() => {});
+            }
+          }
+
           products = docs.map(d => {
             const official = DEFAULT_PRODUCTS.find(def => def.id === d.id || def.name.toLowerCase() === (d.name || '').toLowerCase());
             return {
               ...d,
-              img: (d.img && d.img.startsWith('https://')) ? d.img : (official ? official.img : FALLBACK_FOOD_IMG)
+              category: official ? official.category : d.category,
+              img: official ? official.img : ((d.img && d.img.startsWith('https://')) ? d.img : FALLBACK_FOOD_IMG)
             };
           });
           products.sort((a, b) => a.id.localeCompare(b.id));
@@ -652,10 +672,25 @@
     }
 
     function getEffectivePrice(product) {
-      if (product.category === 'Kue' && happyHourPercent > 0) {
+      if (product.category !== 'Minuman' && happyHourPercent > 0) {
         return Math.round(product.price * (1 - happyHourPercent / 100));
       }
       return product.price;
+    }
+
+    function updateCategoryCounts() {
+      const counts = {
+        ALL: products.length,
+        Kue: products.filter(p => p.category === 'Kue').length,
+        Gorengan: products.filter(p => p.category === 'Gorengan').length,
+        Bubur: products.filter(p => p.category === 'Bubur').length,
+        Minuman: products.filter(p => p.category === 'Minuman').length
+      };
+      const labels = { ALL: 'Semua', Kue: 'Kue', Gorengan: 'Gorengan', Bubur: 'Bubur', Minuman: 'Minuman' };
+      for (const [key, label] of Object.entries(labels)) {
+        const btn = document.getElementById('cat-' + key);
+        if (btn) btn.textContent = `${label} (${counts[key]})`;
+      }
     }
 
     function refreshAllUI() {
@@ -667,6 +702,7 @@
           cart[pid] = prod.stock;
         }
       }
+      updateCategoryCounts();
       renderCatalog();
       renderCart();
       renderStockTable();
@@ -1093,11 +1129,11 @@
         saveLocalBackup();
         refreshAllUI();
       }
-      showToast(happyHourPercent > 0 ? `Mode Cuci Gudang ${happyHourPercent}% aktif untuk semua Kue!` : 'Harga kembali normal (0%)', 'info');
+      showToast(happyHourPercent > 0 ? `Mode Cuci Gudang ${happyHourPercent}% aktif untuk Kue, Gorengan & Bubur!` : 'Harga kembali normal (0%)', 'info');
     };
 
     window.resetDemoDatabase = async function() {
-      if (!confirm('Reset seluruh katalog menjadi 20 menu resmi Delightful Snack Bar dengan foto asli?')) return;
+      if (!confirm('Reset seluruh katalog menjadi 20 menu resmi Delightful Snack Bar dengan foto terbaru?')) return;
       if (isCloudConnected && db) {
         const snap = await getDocs(collection(db, 'dsb_products'));
         await migrateCloudToOfficialMenu(snap.docs);
@@ -1106,7 +1142,7 @@
         saveLocalBackup();
         refreshAllUI();
       }
-      showToast('20 menu resmi Delightful Snack Bar & foto produk berhasil diperbarui!', 'success');
+      showToast('20 menu resmi & foto produk terbaru berhasil diperbarui!', 'success');
     };
 
     window.openAddProductModal = () => document.getElementById('add-product-modal').classList.remove('hidden');
@@ -1124,9 +1160,10 @@
         return;
       }
 
-      const id = (category === 'Minuman' ? 'min-' : 'kue-') + Date.now().toString().slice(-4);
+      const prefixMap = { Kue: 'kue-', Gorengan: 'gor-', Bubur: 'bub-', Minuman: 'min-' };
+      const id = (prefixMap[category] || 'kue-') + Date.now().toString().slice(-4);
       const defaultImg = category === 'Minuman'
-        ? 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80'
+        ? 'https://i.pinimg.com/736x/a2/0b/94/a20b94824bead96e7172576cd8226c13.jpg'
         : FALLBACK_FOOD_IMG;
 
       const newItem = { id, name, category, price, stock, note, img: defaultImg };
