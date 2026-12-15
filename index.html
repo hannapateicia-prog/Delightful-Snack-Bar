@@ -97,9 +97,7 @@
         <button type="button" onclick="backspacePin()" class="h-12 rounded-2xl bg-amber-50 hover:bg-amber-100 font-bold text-sm text-[#2C1A11] border border-amber-200 transition">⌫</button>
       </div>
 
-      <div class="mt-5 pt-3 border-t border-[#EAE0D5] text-[11px] text-[#2C1A11]/60">
-        PIN Staf: <strong>1234</strong> (Kasir) • <strong>9999</strong> (Admin)
-      </div>
+
     </div>
   </div>
 
@@ -113,6 +111,24 @@
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ==================== BANNER NOTIFIKASI PERSETUJUAN ADMIN ==================== -->
+  <div id="admin-approval-banner" class="hidden bg-amber-500 text-espresso border-b border-amber-600 shadow-md z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs font-extrabold">
+        <span class="px-2 py-0.5 rounded-full bg-espresso text-amber-300 text-[10px] animate-pulse">🔔 PERMINTAAN KASIR</span>
+        <span id="approval-banner-text">Kasir mengajukan diskon Cuci Gudang.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="respondDiscountRequest('APPROVED')" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm transition">
+          ✅ Setujui Diskon
+        </button>
+        <button onclick="respondDiscountRequest('REJECTED')" class="px-3.5 py-1.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-extrabold shadow-sm transition">
+          ❌ Tolak
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Top Navigation Header -->
   <header class="bg-white/95 backdrop-blur-md border-b border-[#EAE0D5] sticky top-0 z-30">
@@ -132,8 +148,8 @@
           </div>
         </div>
 
-        <!-- Navigation Tabs -->
-        <nav class="flex items-center gap-1.5 bg-[#FAF6F0] p-1.5 rounded-2xl border border-[#EAE0D5]">
+        <!-- Navigation Tabs (Dibatasi sesuai Role) -->
+        <nav class="flex flex-wrap items-center gap-1.5 bg-[#FAF6F0] p-1.5 rounded-2xl border border-[#EAE0D5]">
           <button onclick="switchTab('pos')" id="tab-pos" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-terracotta-600 text-white shadow-sm">
             🏪 Kasir (POS)
           </button>
@@ -144,23 +160,37 @@
           <button onclick="switchTab('history')" id="tab-history" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-espresso/70 hover:text-espresso">
             🧾 Riwayat
           </button>
-          <button onclick="switchTab('db')" id="tab-db" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-espresso/70 hover:text-espresso">
+          <button onclick="switchTab('logs')" id="tab-logs" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-espresso/70 hover:text-espresso">
+            📋 Log Aktivitas
+          </button>
+          <button onclick="switchTab('db')" id="tab-db" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-espresso/70 hover:text-espresso relative">
             🗄️ DB Inspector
+            <span id="admin-notif-dot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-600 border-2 border-white"></span>
           </button>
         </nav>
 
-        <!-- Mode Cuci Gudang (Happy Hour Kue) -->
+        <!-- Mode Cuci Gudang (Admin: Langsung Aktif | Kasir: Ajukan Persetujuan) -->
         <div id="happy-hour-wrapper" class="flex items-center gap-2.5 bg-terracotta-50 px-3.5 py-2 rounded-2xl border border-terracotta-200">
           <div class="text-right">
-            <div class="text-[11px] font-extrabold text-terracotta-700 uppercase tracking-wide">✨ Mode Cuci Gudang</div>
-            <div class="text-[10px] text-espresso/70">Diskon Kue, Gorengan & Bubur</div>
+            <div class="text-[11px] font-extrabold text-terracotta-700 uppercase tracking-wide flex items-center justify-end gap-1">
+              <span>✨ Mode Cuci Gudang</span>
+              <span id="active-discount-pill" class="px-1.5 py-0.2 rounded bg-terracotta-600 text-white text-[9px]">Aktif: 0%</span>
+            </div>
+            <div id="happy-hour-subtext" class="text-[10px] text-espresso/70">Diskon Kue, Gorengan & Bubur</div>
           </div>
-          <select id="happy-hour-select" onchange="setHappyHourDiscount(this.value)" class="bg-white border border-terracotta-200 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta-500">
-            <option value="0">Normal (0%)</option>
-            <option value="20">Sore (20%)</option>
-            <option value="30">Tutup Toko (30%)</option>
-            <option value="50">Flash Sale (50%)</option>
-          </select>
+
+          <div class="flex items-center gap-1.5">
+            <select id="happy-hour-select" onchange="handleHappyHourSelectChange(this.value)" class="bg-white border border-terracotta-200 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta-500">
+              <option value="0">Normal (0%)</option>
+              <option value="20">Sore (20%)</option>
+              <option value="30">Tutup Toko (30%)</option>
+              <option value="50">Flash Sale (50%)</option>
+            </select>
+            <!-- Tombol khusus Kasir untuk mengajukan diskon ke Admin -->
+            <button id="request-discount-btn" onclick="submitDiscountRequest()" class="hidden px-3 py-1.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-extrabold shadow-sm transition">
+              📩 Ajukan
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -173,6 +203,15 @@
     <section id="view-pos" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Left: Catalog Grid -->
       <div class="lg:col-span-8 space-y-4">
+        <!-- Status Banner Permintaan Diskon untuk Kasir -->
+        <div id="kasir-request-status-banner" class="hidden bg-amber-50 border border-amber-300 px-4 py-3 rounded-2xl flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2 font-bold text-amber-900">
+            <span>⏳</span>
+            <span id="kasir-request-status-text">Menunggu persetujuan Admin...</span>
+          </div>
+          <button onclick="cancelPendingRequest()" class="text-[11px] font-extrabold text-red-700 underline">Batalkan</button>
+        </div>
+
         <!-- Search & Category Filter Bar -->
         <div class="bg-white p-3.5 rounded-3xl border border-[#EAE0D5] shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
           <div class="relative w-full sm:w-64">
@@ -271,12 +310,13 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: STOK & DAPUR ==================== -->
+    <!-- ==================== VIEW 2: STOK & DAPUR (KHUSUS ADMIN) ==================== -->
     <section id="view-stock" class="hidden space-y-5">
       <div class="bg-white p-5 rounded-3xl border border-[#EAE0D5] shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="text-lg font-extrabold text-espresso">👩🏻‍🍳 Kontrol Produksi Dapur & Stok Etalase</h2>
-          <p class="text-xs text-espresso/70">Setiap penambahan batch produksi otomatis tersinkron ke layar kasir secara real-time.</p>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold mb-1">👩🏻‍🍳 AKSES DAPUR & KASIR</div>
+          <h2 class="text-lg font-extrabold text-espresso">👩🏻‍🍳 Kontrol Produksi Dapur, Stok & Katalog Menu</h2>
+          <p class="text-xs text-espresso/70">Setiap penambahan/pengurangan stok atau hapus menu otomatis tercatat di Log Aktivitas.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="openAddProductModal()" class="px-4 py-2.5 rounded-2xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-extrabold shadow-sm transition">
@@ -314,7 +354,7 @@
                 <th class="py-3.5 px-4">Kategori</th>
                 <th class="py-3.5 px-4">Harga Satuan</th>
                 <th class="py-3.5 px-4">Sisa Stok</th>
-                <th class="py-3.5 px-4 text-right">Aksi Dapur (Restock Cepat)</th>
+                <th class="py-3.5 px-4 text-right">Aksi Dapur & Hapus Item</th>
               </tr>
             </thead>
             <tbody id="stock-table-body" class="divide-y divide-[#EAE0D5] text-xs"></tbody>
@@ -339,8 +379,56 @@
       <div id="history-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- ==================== VIEW 4: DB INSPECTOR ==================== -->
+    <!-- ==================== VIEW 4: LOG AKTIVITAS (AUDIT TRAIL) ==================== -->
+    <section id="view-logs" class="hidden space-y-5">
+      <div class="bg-white p-5 rounded-3xl border border-[#EAE0D5] shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-espresso">📋 Log Aktivitas & Audit Perubahan Stok / Menu</h2>
+          <p class="text-xs text-espresso/70">Merekam pelaku (Role), jam kejadian, perubahan jumlah stok (misal: berkurang karena terjual), penambahan/penghapusan menu, serta persetujuan diskon.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="log-role-filter" onchange="renderActivityLogs()" class="bg-[#FAF6F0] border border-[#EAE0D5] rounded-xl px-3 py-2 text-xs font-bold text-espresso">
+            <option value="ALL">Semua Role</option>
+            <option value="KASIR">👤 Kasir Saja</option>
+            <option value="ADMIN">👑 Admin Saja</option>
+          </select>
+          <button id="clear-logs-btn" onclick="clearActivityLogs()" class="hidden px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-extrabold transition">
+            🗑️ Bersihkan Log
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-[#EAE0D5] shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#FAF6F0] border-b border-[#EAE0D5] text-[11px] font-extrabold uppercase text-espresso/70">
+                <th class="py-3.5 px-4">Waktu & Jam</th>
+                <th class="py-3.5 px-4">Role Pelaku</th>
+                <th class="py-3.5 px-4">Jenis Aktivitas</th>
+                <th class="py-3.5 px-4">Item / Target</th>
+                <th class="py-3.5 px-4">Perubahan & Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="activity-logs-body" class="divide-y divide-[#EAE0D5] text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: DB INSPECTOR & APPROVAL PANEL (KHUSUS ADMIN) ==================== -->
     <section id="view-db" class="hidden space-y-5">
+      <!-- Panel Riwayat Persetujuan Cuci Gudang -->
+      <div class="bg-white p-6 rounded-3xl border border-[#EAE0D5] shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-espresso">🔔 Antrean & Riwayat Persetujuan Cuci Gudang</h2>
+            <p class="text-xs text-espresso/70">Permintaan diskon dari Kasir membutuhkan persetujuan Admin sebelum aktif di layar kasir.</p>
+          </div>
+        </div>
+        <div id="approval-history-list" class="space-y-2.5 text-xs"></div>
+      </div>
+
       <div class="bg-white p-6 rounded-3xl border border-[#EAE0D5] shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -355,14 +443,15 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div class="bg-[#FAF6F0] p-4 rounded-2xl border border-[#EAE0D5] space-y-1.5">
             <div class="font-extrabold text-espresso">Koleksi Cloud Firestore:</div>
-            <div>• <code>dsb_products</code> — Menyimpan 20 katalog Kue & Minuman beserta stok real-time.</div>
-            <div>• <code>dsb_transactions</code> — Menyimpan log transaksi & status gateway pembayaran.</div>
-            <div>• <code>dsb_settings/store</code> — Menyimpan persentase diskon Mode Cuci Gudang aktif.</div>
+            <div>• <code>dsb_products</code> — Katalog menu & stok real-time.</div>
+            <div>• <code>dsb_transactions</code> — Log transaksi & status pembayaran.</div>
+            <div>• <code>dsb_activity_logs</code> — Audit trail pelaku, jam & perubahan stok/item.</div>
+            <div>• <code>dsb_discount_requests</code> — Antrean persetujuan cuci gudang Kasir → Admin.</div>
           </div>
           <div class="bg-[#FAF6F0] p-4 rounded-2xl border border-[#EAE0D5] space-y-1.5">
-            <div class="font-extrabold text-espresso">Keamanan & PIN Staf:</div>
-            <div>• PIN <code>1234</code> — Mode Kasir (Semua menu navigasi tetap tampil).</div>
-            <div>• PIN <code>9999</code> — Mode Admin (Semua menu navigasi tetap tampil).</div>
+            <div class="font-extrabold text-espresso">Pembatasan Hak Akses (RBAC):</div>
+            <div>• PIN <code>1234</code> — <strong>Mode Kasir</strong>: Kasir POS, Stok & Dapur, Riwayat, Log Aktivitas, dan Pengajuan Diskon ke Admin.</div>
+            <div>• PIN <code>9999</code> — <strong>Mode Admin</strong>: Akses penuh Stok & Dapur (Tambah/Hapus Menu), Persetujuan Diskon, & DB Inspector.</div>
           </div>
         </div>
 
@@ -432,7 +521,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: TAMBAH MENU BARU ==================== -->
+  <!-- ==================== MODAL: TAMBAH MENU BARU (KHUSUS ADMIN) ==================== -->
   <div id="add-product-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white max-w-md w-full rounded-3xl p-6 shadow-2xl border border-[#EAE0D5] space-y-4">
       <div class="flex items-center justify-between">
@@ -526,15 +615,48 @@
 
     let products = [];
     let transactions = [];
+    let activityLogs = [];
+    let discountRequests = [];
     let cart = {};
     let currentCategory = 'ALL';
     let happyHourPercent = 0;
+    let currentRole = sessionStorage.getItem('dsb_role') || null;
     let db = null;
     let isCloudConnected = false;
     let pendingGatewayOrder = null;
     let isMigrating = false;
 
     const formatRp = (num) => 'Rp ' + Math.round(num).toLocaleString('id-ID');
+
+    function getFormattedTimestamp() {
+      const now = new Date();
+      const tgl = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      return `${tgl}, Pukul ${jam} WIB`;
+    }
+
+    // ==================== PENCATAT LOG AKTIVITAS (AUDIT TRAIL) ====================
+    async function recordActivityLog({ actionType, itemName, deltaText, reason }) {
+      const roleActor = currentRole || 'SYSTEM';
+      const entry = {
+        id: 'LOG-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+        timestamp: Date.now(),
+        timeStr: getFormattedTimestamp(),
+        role: roleActor,
+        actionType, // 'TERJUAL', 'TAMBAH_STOK', 'KURANG_STOK', 'TAMBAH_MENU', 'HAPUS_MENU', 'DISKON', 'RESET_DB'
+        itemName,
+        deltaText,
+        reason
+      };
+
+      if (isCloudConnected && db) {
+        await addDoc(collection(db, 'dsb_activity_logs'), entry);
+      } else {
+        activityLogs.unshift(entry);
+        saveLocalBackup();
+        renderActivityLogs();
+      }
+    }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -551,7 +673,7 @@
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
-      }, 3200);
+      }, 3500);
     }
 
     function updateSyncStatus(online) {
@@ -571,19 +693,25 @@
     }
 
     function saveLocalBackup() {
-      localStorage.setItem('dsb_products_v7', JSON.stringify(products));
-      localStorage.setItem('dsb_transactions_v7', JSON.stringify(transactions));
-      localStorage.setItem('dsb_happy_hour_v7', String(happyHourPercent));
+      localStorage.setItem('dsb_products_v8', JSON.stringify(products));
+      localStorage.setItem('dsb_transactions_v8', JSON.stringify(transactions));
+      localStorage.setItem('dsb_logs_v8', JSON.stringify(activityLogs));
+      localStorage.setItem('dsb_disc_req_v8', JSON.stringify(discountRequests));
+      localStorage.setItem('dsb_happy_hour_v8', String(happyHourPercent));
     }
 
     function loadLocalBackup() {
-      const savedP = localStorage.getItem('dsb_products_v7');
-      const savedT = localStorage.getItem('dsb_transactions_v7');
-      const savedH = localStorage.getItem('dsb_happy_hour_v7');
+      const savedP = localStorage.getItem('dsb_products_v8');
+      const savedT = localStorage.getItem('dsb_transactions_v8');
+      const savedL = localStorage.getItem('dsb_logs_v8');
+      const savedR = localStorage.getItem('dsb_disc_req_v8');
+      const savedH = localStorage.getItem('dsb_happy_hour_v8');
       products = savedP ? JSON.parse(savedP) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
       transactions = savedT ? JSON.parse(savedT) : [];
+      activityLogs = savedL ? JSON.parse(savedL) : [];
+      discountRequests = savedR ? JSON.parse(savedR) : [];
       happyHourPercent = savedH ? Number(savedH) : 0;
-      document.getElementById('happy-hour-select').value = String(happyHourPercent);
+      syncDiscountUI();
       refreshAllUI();
     }
 
@@ -597,7 +725,7 @@
         for (const item of DEFAULT_PRODUCTS) {
           await setDoc(doc(db, 'dsb_products', item.id), item);
         }
-        showToast('Database diperbarui dengan foto terbaru!', 'success');
+        showToast('Database diperbarui dengan 20 menu resmi!', 'success');
       } finally {
         isMigrating = false;
       }
@@ -612,26 +740,12 @@
           updateSyncStatus(true);
           const docs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-          const hasLegacyItems = docs.some(d => (d.name || '').toLowerCase().includes('es krim') || (d.name || '').toLowerCase().includes('es lilin'));
-          const missingOfficial = docs.length === 0 || !docs.some(d => d.id === 'kue-01');
-
-          if (hasLegacyItems || missingOfficial) {
+          if (docs.length === 0) {
             products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
             saveLocalBackup();
             refreshAllUI();
             await migrateCloudToOfficialMenu(snapshot.docs);
             return;
-          }
-
-          // Otomatis sinkronkan gambar & kategori terbaru dari DEFAULT_PRODUCTS ke Firestore
-          for (const defItem of DEFAULT_PRODUCTS) {
-            const cloudItem = docs.find(x => x.id === defItem.id);
-            if (cloudItem && (cloudItem.img !== defItem.img || cloudItem.category !== defItem.category) && !isMigrating) {
-              updateDoc(doc(db, 'dsb_products', defItem.id), {
-                img: defItem.img,
-                category: defItem.category
-              }).catch(() => {});
-            }
           }
 
           products = docs.map(d => {
@@ -658,16 +772,44 @@
           renderHistory();
         });
 
+        onSnapshot(collection(db, 'dsb_activity_logs'), (snapshot) => {
+          activityLogs = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
+          activityLogs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          saveLocalBackup();
+          renderActivityLogs();
+        });
+
+        onSnapshot(collection(db, 'dsb_discount_requests'), (snapshot) => {
+          discountRequests = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
+          discountRequests.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          saveLocalBackup();
+          renderApprovalState();
+        });
+
         onSnapshot(doc(db, 'dsb_settings', 'store'), (docSnap) => {
           if (docSnap.exists()) {
             happyHourPercent = Number(docSnap.data().happyHourPercent || 0);
-            document.getElementById('happy-hour-select').value = String(happyHourPercent);
+            syncDiscountUI();
             refreshAllUI();
           }
         });
       } catch (e) {
         updateSyncStatus(false);
         loadLocalBackup();
+      }
+    }
+
+    function syncDiscountUI() {
+      const sel = document.getElementById('happy-hour-select');
+      const pill = document.getElementById('active-discount-pill');
+      if (sel && currentRole === 'ADMIN') {
+        sel.value = String(happyHourPercent);
+      }
+      if (pill) {
+        pill.textContent = happyHourPercent > 0 ? `Aktif: ${happyHourPercent}%` : 'Normal: 0%';
+        pill.className = happyHourPercent > 0
+          ? 'px-1.5 py-0.2 rounded bg-emerald-600 text-white text-[9px]'
+          : 'px-1.5 py-0.2 rounded bg-terracotta-600 text-white text-[9px]';
       }
     }
 
@@ -707,9 +849,203 @@
       renderCart();
       renderStockTable();
       renderHistory();
+      renderActivityLogs();
+      renderApprovalState();
       document.getElementById('db-json-preview').textContent = JSON.stringify(products, null, 2);
     }
 
+    // ==================== SISTEM PERSETUJUAN DISKON (KASIR -> ADMIN) ====================
+    window.handleHappyHourSelectChange = async function(val) {
+      const numericVal = Number(val || 0);
+      // Jika ADMIN, langsung ubah dan catat ke log
+      if (currentRole === 'ADMIN') {
+        const prev = happyHourPercent;
+        happyHourPercent = numericVal;
+        if (isCloudConnected && db) {
+          await setDoc(doc(db, 'dsb_settings', 'store'), { happyHourPercent }, { merge: true });
+        } else {
+          saveLocalBackup();
+          syncDiscountUI();
+          refreshAllUI();
+        }
+        await recordActivityLog({
+          actionType: 'DISKON',
+          itemName: 'Mode Cuci Gudang',
+          deltaText: `${prev}% → ${happyHourPercent}%`,
+          reason: happyHourPercent > 0 ? `Admin mengaktifkan diskon ${happyHourPercent}%` : 'Admin menonaktifkan diskon cuci gudang'
+        });
+        showToast(happyHourPercent > 0 ? `Mode Cuci Gudang ${happyHourPercent}% diaktifkan!` : 'Harga kembali normal (0%)', 'info');
+      }
+    };
+
+    window.submitDiscountRequest = async function() {
+      if (currentRole !== 'KASIR') return;
+      const requestedPercent = Number(document.getElementById('happy-hour-select').value || 0);
+      if (requestedPercent === happyHourPercent) {
+        showToast(`Diskon ${requestedPercent}% sudah aktif saat ini.`, 'warning');
+        return;
+      }
+
+      const existingPending = discountRequests.find(r => r.status === 'PENDING');
+      if (existingPending) {
+        showToast('Masih ada pengajuan diskon yang menunggu persetujuan Admin!', 'warning');
+        return;
+      }
+
+      const reqObj = {
+        id: 'REQ-' + Date.now(),
+        timestamp: Date.now(),
+        timeStr: getFormattedTimestamp(),
+        requestedBy: 'KASIR',
+        requestedPercent,
+        currentPercent: happyHourPercent,
+        status: 'PENDING',
+        resolvedBy: null,
+        resolvedTimeStr: null
+      };
+
+      if (isCloudConnected && db) {
+        await setDoc(doc(db, 'dsb_discount_requests', reqObj.id), reqObj);
+      } else {
+        discountRequests.unshift(reqObj);
+        saveLocalBackup();
+        renderApprovalState();
+      }
+
+      await recordActivityLog({
+        actionType: 'PENGAJUAN_DISKON',
+        itemName: 'Permintaan Cuci Gudang',
+        deltaText: `Ajukan ${requestedPercent}%`,
+        reason: `Kasir meminta persetujuan diskon cuci gudang ${requestedPercent}% ke Admin`
+      });
+
+      showToast(`Permintaan diskon ${requestedPercent}% dikirim! Menunggu persetujuan Admin.`, 'info');
+    };
+
+    window.cancelPendingRequest = async function() {
+      const pending = discountRequests.find(r => r.status === 'PENDING');
+      if (!pending) return;
+      if (isCloudConnected && db) {
+        await deleteDoc(doc(db, 'dsb_discount_requests', pending.docId || pending.id));
+      } else {
+        discountRequests = discountRequests.filter(r => r.id !== pending.id);
+        saveLocalBackup();
+        renderApprovalState();
+      }
+      showToast('Pengajuan diskon dibatalkan.', 'info');
+    };
+
+    window.respondDiscountRequest = async function(decision) {
+      if (currentRole !== 'ADMIN') return;
+      const pending = discountRequests.find(r => r.status === 'PENDING');
+      if (!pending) return;
+
+      const resolvedTime = getFormattedTimestamp();
+      if (isCloudConnected && db) {
+        await updateDoc(doc(db, 'dsb_discount_requests', pending.docId || pending.id), {
+          status: decision,
+          resolvedBy: 'ADMIN',
+          resolvedTimeStr: resolvedTime
+        });
+      } else {
+        pending.status = decision;
+        pending.resolvedBy = 'ADMIN';
+        pending.resolvedTimeStr = resolvedTime;
+        saveLocalBackup();
+      }
+
+      if (decision === 'APPROVED') {
+        happyHourPercent = Number(pending.requestedPercent);
+        if (isCloudConnected && db) {
+          await setDoc(doc(db, 'dsb_settings', 'store'), { happyHourPercent }, { merge: true });
+        }
+        await recordActivityLog({
+          actionType: 'DISKON',
+          itemName: 'Persetujuan Cuci Gudang',
+          deltaText: `${pending.currentPercent}% → ${happyHourPercent}%`,
+          reason: `Admin MENYETUJUI pengajuan cuci gudang ${happyHourPercent}% dari Kasir`
+        });
+        showToast(`Disetujui! Diskon Cuci Gudang ${happyHourPercent}% sekarang aktif.`, 'success');
+      } else {
+        await recordActivityLog({
+          actionType: 'DISKON',
+          itemName: 'Penolakan Cuci Gudang',
+          deltaText: `Ditolak (${pending.requestedPercent}%)`,
+          reason: `Admin MENOLAK pengajuan diskon ${pending.requestedPercent}% dari Kasir`
+        });
+        showToast(`Pengajuan diskon ${pending.requestedPercent}% ditolak.`, 'error');
+      }
+
+      syncDiscountUI();
+      refreshAllUI();
+    };
+
+    function renderApprovalState() {
+      const pending = discountRequests.find(r => r.status === 'PENDING');
+      const adminBanner = document.getElementById('admin-approval-banner');
+      const kasirBanner = document.getElementById('kasir-request-status-banner');
+      const adminDot = document.getElementById('admin-notif-dot');
+
+      if (pending) {
+        if (currentRole === 'ADMIN') {
+          adminBanner.classList.remove('hidden');
+          document.getElementById('approval-banner-text').textContent =
+            `Kasir mengajukan diskon Cuci Gudang menjadi ${pending.requestedPercent}% (pada ${pending.timeStr}).`;
+          if (adminDot) adminDot.classList.remove('hidden');
+        } else {
+          adminBanner.classList.add('hidden');
+        }
+
+        if (currentRole === 'KASIR') {
+          kasirBanner.classList.remove('hidden');
+          document.getElementById('kasir-request-status-text').textContent =
+            `Menunggu persetujuan Admin untuk pengajuan Cuci Gudang ${pending.requestedPercent}% (dikirim ${pending.timeStr}).`;
+        } else {
+          kasirBanner.classList.add('hidden');
+        }
+      } else {
+        adminBanner.classList.add('hidden');
+        kasirBanner.classList.add('hidden');
+        if (adminDot) adminDot.classList.add('hidden');
+      }
+
+      // Render riwayat approval di tab DB Inspector Admin
+      const listEl = document.getElementById('approval-history-list');
+      if (listEl) {
+        if (discountRequests.length === 0) {
+          listEl.innerHTML = `<div class="text-espresso/50 italic">Belum ada pengajuan cuci gudang dari Kasir.</div>`;
+        } else {
+          listEl.innerHTML = discountRequests.slice(0, 10).map(req => {
+            const badge = req.status === 'PENDING'
+              ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[10px]">⏳ MENUNGGU</span>'
+              : req.status === 'APPROVED'
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">✅ DISETUJUI</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-extrabold text-[10px]">❌ DITOLAK</span>';
+
+            const actionBtns = (req.status === 'PENDING' && currentRole === 'ADMIN')
+              ? `<div class="flex gap-1.5 mt-2">
+                  <button onclick="respondDiscountRequest('APPROVED')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Setujui</button>
+                  <button onclick="respondDiscountRequest('REJECTED')" class="px-3 py-1 rounded-lg bg-red-600 text-white font-bold text-[11px]">Tolak</button>
+                 </div>`
+              : '';
+
+            return `
+              <div class="p-3 rounded-2xl bg-[#FAF6F0] border border-[#EAE0D5] flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-espresso">Pengajuan Diskon ${req.requestedPercent}% (dari ${req.currentPercent}%)</div>
+                  <div class="text-[11px] text-espresso/60">Diajukan oleh ${req.requestedBy} • ${req.timeStr}</div>
+                  ${req.resolvedTimeStr ? `<div class="text-[10px] text-espresso/60">Direspon ${req.resolvedBy} pada ${req.resolvedTimeStr}</div>` : ''}
+                  ${actionBtns}
+                </div>
+                <div>${badge}</div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    // ==================== KATALOG & KERANJANG POS ====================
     window.setCategoryFilter = function(cat) {
       currentCategory = cat;
       document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -1005,21 +1341,32 @@
     };
 
     async function finalizeTransaction(orderData) {
+      const invoiceNo = 'DSB-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
+
       for (const item of orderData.items) {
         const prod = products.find(p => p.id === item.id);
         if (prod) {
-          const updatedStock = Math.max(0, prod.stock - item.qty);
+          const prevStock = Number(prod.stock || 0);
+          const updatedStock = Math.max(0, prevStock - item.qty);
           prod.stock = updatedStock;
           if (isCloudConnected && db) {
             await updateDoc(doc(db, 'dsb_products', prod.id), { stock: updatedStock });
           }
+          // Rekam setiap item terjual ke Log Aktivitas
+          await recordActivityLog({
+            actionType: 'TERJUAL',
+            itemName: prod.name,
+            deltaText: `${prevStock} → ${updatedStock} (-${item.qty} pcs)`,
+            reason: `Berkurang ${item.qty} karena terjual (Nota ${invoiceNo} • ${orderData.method})`
+          });
         }
       }
 
       const txRecord = {
-        invoiceNo: 'DSB-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900),
+        invoiceNo,
         timestamp: Date.now(),
-        dateStr: new Date().toLocaleString('id-ID'),
+        dateStr: getFormattedTimestamp(),
+        servedBy: currentRole || 'KASIR',
         items: orderData.items,
         normalSubtotal: orderData.normalSubtotal,
         discountTotal: orderData.discountTotal,
@@ -1041,13 +1388,14 @@
       document.getElementById('cash-received').value = '';
       refreshAllUI();
       showReceiptModal(txRecord);
-      showToast(`Transaksi ${txRecord.invoiceNo} lunas & stok terpotong!`, 'success');
+      showToast(`Transaksi ${txRecord.invoiceNo} lunas & tercatat di log!`, 'success');
     }
 
     function showReceiptModal(tx) {
       document.getElementById('receipt-meta').innerHTML = `
         <div class="flex justify-between"><span>No. Nota:</span><strong>${tx.invoiceNo}</strong></div>
         <div class="flex justify-between"><span>Waktu:</span><span>${tx.dateStr}</span></div>
+        <div class="flex justify-between"><span>Petugas:</span><strong>${tx.servedBy}</strong></div>
         <div class="flex justify-between"><span>Metode:</span><strong>${tx.method} (${tx.gatewayRef})</strong></div>
       `;
       document.getElementById('receipt-items').innerHTML = tx.items.map(i => `
@@ -1069,6 +1417,7 @@
       document.getElementById('receipt-modal').classList.add('hidden');
     };
 
+    // ==================== MANAJEMEN STOK & DAPUR (KHUSUS ADMIN) ====================
     function renderStockTable() {
       const tbody = document.getElementById('stock-table-body');
       let totalUnits = 0;
@@ -1086,9 +1435,10 @@
             <td class="py-3 px-4 font-bold">${formatRp(p.price)}</td>
             <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full font-extrabold text-[11px] ${statusClass}">${p.stock} pcs</span></td>
             <td class="py-3 px-4 text-right space-x-1">
-              <button onclick="adjustStock('${p.id}', -1)" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-bold">-1</button>
+              <button onclick="adjustStock('${p.id}', -1)" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold">-1</button>
               <button onclick="adjustStock('${p.id}', 5)" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-espresso font-bold border border-amber-200">+5</button>
               <button onclick="adjustStock('${p.id}', 10)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">+10 Batch</button>
+              <button onclick="deleteProductItem('${p.id}')" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold ml-1" title="Hapus Menu Permanen">🗑️ Hapus</button>
             </td>
           </tr>
         `;
@@ -1108,32 +1458,57 @@
     }
 
     window.adjustStock = async function(productId, delta) {
+
       const prod = products.find(p => p.id === productId);
       if (!prod) return;
-      const nextStock = Math.max(0, Number(prod.stock || 0) + delta);
+      const prevStock = Number(prod.stock || 0);
+      const nextStock = Math.max(0, prevStock + delta);
+      const actualDelta = nextStock - prevStock;
       prod.stock = nextStock;
+
       if (isCloudConnected && db) {
         await updateDoc(doc(db, 'dsb_products', prod.id), { stock: nextStock });
       } else {
         saveLocalBackup();
         refreshAllUI();
       }
+
+      await recordActivityLog({
+        actionType: actualDelta >= 0 ? 'TAMBAH_STOK' : 'KURANG_STOK',
+        itemName: prod.name,
+        deltaText: `${prevStock} → ${nextStock} (${actualDelta >= 0 ? '+' : ''}${actualDelta} pcs)`,
+        reason: actualDelta >= 0 ? `Penambahan batch produksi dapur (+${actualDelta})` : `Koreksi / pengurangan manual stok (${actualDelta})`
+      });
+
       showToast(`Stok ${prod.name} diperbarui menjadi ${nextStock}`, 'success');
     };
 
-    window.setHappyHourDiscount = async function(val) {
-      happyHourPercent = Number(val || 0);
+    window.deleteProductItem = async function(productId) {
+
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+      if (!confirm(`Yakin ingin menghapus menu "${prod.name}" (Sisa stok: ${prod.stock} pcs) dari katalog?`)) return;
+
       if (isCloudConnected && db) {
-        await setDoc(doc(db, 'dsb_settings', 'store'), { happyHourPercent }, { merge: true });
+        await deleteDoc(doc(db, 'dsb_products', prod.id));
       } else {
+        products = products.filter(p => p.id !== productId);
         saveLocalBackup();
         refreshAllUI();
       }
-      showToast(happyHourPercent > 0 ? `Mode Cuci Gudang ${happyHourPercent}% aktif untuk Kue, Gorengan & Bubur!` : 'Harga kembali normal (0%)', 'info');
+
+      await recordActivityLog({
+        actionType: 'HAPUS_MENU',
+        itemName: prod.name,
+        deltaText: `Dihapus (Sisa ${prod.stock} pcs)`,
+        reason: `Menu kategori ${prod.category} dihapus permanen oleh Admin`
+      });
+
+      showToast(`Menu "${prod.name}" telah dihapus & tercatat di log.`, 'warning');
     };
 
     window.resetDemoDatabase = async function() {
-      if (!confirm('Reset seluruh katalog menjadi 20 menu resmi Delightful Snack Bar dengan foto terbaru?')) return;
+      if (!confirm('Reset seluruh katalog menjadi 20 menu resmi Delightful Snack Bar?')) return;
       if (isCloudConnected && db) {
         const snap = await getDocs(collection(db, 'dsb_products'));
         await migrateCloudToOfficialMenu(snap.docs);
@@ -1142,10 +1517,20 @@
         saveLocalBackup();
         refreshAllUI();
       }
-      showToast('20 menu resmi & foto produk terbaru berhasil diperbarui!', 'success');
+
+      await recordActivityLog({
+        actionType: 'RESET_DB',
+        itemName: 'Seluruh Katalog (20 Menu)',
+        deltaText: 'Reset Standar',
+        reason: 'Admin mereset katalog & stok ke 20 menu resmi'
+      });
+
+      showToast('20 menu resmi berhasil diperbarui!', 'success');
     };
 
-    window.openAddProductModal = () => document.getElementById('add-product-modal').classList.remove('hidden');
+    window.openAddProductModal = () => {
+      document.getElementById('add-product-modal').classList.remove('hidden');
+    };
     window.closeAddProductModal = () => document.getElementById('add-product-modal').classList.add('hidden');
 
     window.saveNewProduct = async function() {
@@ -1175,8 +1560,80 @@
         saveLocalBackup();
         refreshAllUI();
       }
+
+      await recordActivityLog({
+        actionType: 'TAMBAH_MENU',
+        itemName: name,
+        deltaText: `+${stock} pcs (${formatRp(price)})`,
+        reason: `Menu baru kategori ${category} ditambahkan ke etalase`
+      });
+
+      document.getElementById('new-prod-name').value = '';
+      document.getElementById('new-prod-price').value = '';
+      document.getElementById('new-prod-stock').value = '';
       closeAddProductModal();
-      showToast(`Menu "${name}" berhasil ditambahkan!`, 'success');
+      showToast(`Menu "${name}" berhasil ditambahkan & tercatat di log!`, 'success');
+    };
+
+    // ==================== RENDER LOG AKTIVITAS (AUDIT TRAIL) ====================
+    window.renderActivityLogs = function() {
+      const tbody = document.getElementById('activity-logs-body');
+      if (!tbody) return;
+      const roleFilter = document.getElementById('log-role-filter')?.value || 'ALL';
+
+      const filtered = activityLogs.filter(log => roleFilter === 'ALL' || log.role === roleFilter);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-espresso/50">Belum ada aktivitas terekam.</td></tr>`;
+        return;
+      }
+
+      const badgeMap = {
+        TERJUAL: { label: '🛒 Terjual (POS)', cls: 'bg-blue-100 text-blue-800' },
+        TAMBAH_STOK: { label: '📈 Tambah Stok', cls: 'bg-emerald-100 text-emerald-800' },
+        KURANG_STOK: { label: '📉 Kurang Stok', cls: 'bg-amber-100 text-amber-800' },
+        TAMBAH_MENU: { label: '✨ Tambah Item', cls: 'bg-purple-100 text-purple-800' },
+        HAPUS_MENU: { label: '🗑️ Hapus Item', cls: 'bg-red-100 text-red-800' },
+        DISKON: { label: '🏷️ Cuci Gudang', cls: 'bg-terracotta-100 text-terracotta-800' },
+        PENGAJUAN_DISKON: { label: '📩 Ajukan Diskon', cls: 'bg-amber-100 text-amber-900' },
+        RESET_DB: { label: '🔄 Reset Katalog', cls: 'bg-stone-200 text-stone-800' }
+      };
+
+      tbody.innerHTML = filtered.map(log => {
+        const meta = badgeMap[log.actionType] || { label: log.actionType, cls: 'bg-stone-100 text-espresso' };
+        const roleBadge = log.role === 'ADMIN'
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-espresso text-amber-300 font-extrabold text-[10px]">👑 ADMIN</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full bg-terracotta-100 text-terracotta-800 font-extrabold text-[10px]">👤 KASIR</span>';
+
+        return `
+          <tr class="hover:bg-[#FAF6F0]/70">
+            <td class="py-3 px-4 font-mono text-[11px] text-espresso/80 whitespace-nowrap">${log.timeStr}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${roleBadge}</td>
+            <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full font-extrabold text-[10px] ${meta.cls}">${meta.label}</span></td>
+            <td class="py-3 px-4 font-extrabold text-espresso">${log.itemName}</td>
+            <td class="py-3 px-4">
+              <div class="font-extrabold text-espresso">${log.deltaText}</div>
+              <div class="text-[11px] text-espresso/65">${log.reason}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.clearActivityLogs = async function() {
+      if (currentRole !== 'ADMIN') return;
+      if (!confirm('Hapus semua riwayat log aktivitas?')) return;
+      if (isCloudConnected && db) {
+        const snap = await getDocs(collection(db, 'dsb_activity_logs'));
+        for (const d of snap.docs) {
+          await deleteDoc(doc(db, 'dsb_activity_logs', d.id));
+        }
+      } else {
+        activityLogs = [];
+        saveLocalBackup();
+        renderActivityLogs();
+      }
+      showToast('Log aktivitas dibersihkan.', 'info');
     };
 
     function renderHistory() {
@@ -1195,7 +1652,7 @@
             <span class="font-extrabold text-espresso">${tx.invoiceNo}</span>
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">LUNAS • ${tx.method}</span>
           </div>
-          <div class="text-[11px] text-espresso/60">${tx.dateStr} • Ref: ${tx.gatewayRef}</div>
+          <div class="text-[11px] text-espresso/60">${tx.dateStr} • Petugas: <strong>${tx.servedBy || 'KASIR'}</strong></div>
           <div class="border-t border-[#EAE0D5] pt-2 space-y-1">
             ${(tx.items || []).map(i => `<div class="flex justify-between"><span>${i.name} ×${i.qty}</span><span class="font-bold">${formatRp(i.subtotal)}</span></div>`).join('')}
           </div>
@@ -1208,7 +1665,13 @@
     }
 
     window.switchTab = function(tabName) {
-      ['pos', 'stock', 'history', 'db'].forEach(t => {
+      // Proteksi pembatasan halaman jika Kasir mencoba membuka tab Admin
+      if (currentRole === 'KASIR' && tabName === 'db') {
+        showToast('Akses terbatas! Halaman ini khusus untuk Admin.', 'error');
+        tabName = 'pos';
+      }
+
+      ['pos', 'stock', 'history', 'logs', 'db'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
         const btn = document.getElementById('tab-' + t);
         if (btn) btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-espresso/70 hover:text-espresso relative';
@@ -1226,6 +1689,7 @@
       a.click();
     };
 
+    // ==================== KONTROL PIN & PEMBATASAN MENU ROLE ====================
     const STAFF_PINS = {
       '1234': { role: 'KASIR', label: '👤 Mode Kasir (POS)' },
       '9999': { role: 'ADMIN', label: '👑 Mode Admin & Dapur' }
@@ -1272,6 +1736,7 @@
         updatePinDots();
         return;
       }
+      currentRole = account.role;
       sessionStorage.setItem('dsb_role', account.role);
       applyRolePermissions(account);
       document.getElementById('pin-lock-screen').classList.add('hidden');
@@ -1281,19 +1746,42 @@
     }
 
     function applyRolePermissions(account) {
+      currentRole = account.role;
       document.getElementById('active-role-label').textContent = account.label;
+
+      const isAdmin = account.role === 'ADMIN';
+      // Sembunyikan menu Stok & Dapur serta DB Inspector jika Kasir
       document.getElementById('tab-stock').style.display = '';
-      document.getElementById('tab-db').style.display = '';
-      document.getElementById('happy-hour-wrapper').style.display = 'flex';
+      document.getElementById('tab-db').style.display = isAdmin ? '' : 'none';
+      document.getElementById('clear-logs-btn').style.display = isAdmin ? '' : 'none';
+
+      // Pengaturan tombol Mode Cuci Gudang
+      const reqBtn = document.getElementById('request-discount-btn');
+      const subText = document.getElementById('happy-hour-subtext');
+      if (isAdmin) {
+        reqBtn.classList.add('hidden');
+        subText.textContent = 'Kontrol Langsung Admin';
+        document.getElementById('happy-hour-select').value = String(happyHourPercent);
+      } else {
+        reqBtn.classList.remove('hidden');
+        subText.textContent = 'Butuh Persetujuan Admin';
+      }
+
+      // Pastikan Kasir selalu diarahkan ke tab POS saat login
+      switchTab('pos');
+      syncDiscountUI();
+      renderApprovalState();
     }
 
     window.lockScreen = function() {
       sessionStorage.removeItem('dsb_role');
+      currentRole = null;
       currentPinInput = '';
       updatePinDots();
       document.getElementById('pin-error-msg').textContent = '';
       document.getElementById('pin-lock-screen').classList.remove('hidden');
       document.getElementById('role-badge-bar').classList.add('hidden');
+      document.getElementById('admin-approval-banner').classList.add('hidden');
     };
 
     document.addEventListener('keydown', (e) => {
